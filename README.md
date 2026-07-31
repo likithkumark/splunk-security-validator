@@ -197,3 +197,41 @@ Interested in:
 - SIEM Monitoring
 - Threat Detection
 - Incident Response
+
+---
+
+# Screenshots
+
+## Splunk Dashboard
+
+![Splunk Dashboard](screenshots/splunk_dashboard.png)
+
+---
+
+## PowerShell Detection
+
+![PowerShell Detection](screenshots/powershell_detection.png)
+
+---
+
+## Process Creation Detection
+
+![Process Creation Detection](screenshots/process_creation_detection.png)
+
+---
+
+## Network Connection Detection
+
+![Network Connection Detection](screenshots/network_connection_detection.png)
+
+---
+
+## File Creation Detection
+
+![File Creation Detection](screenshots/file_creation_detection.png)
+
+---
+
+## Registry Modification Detection
+
+![Registry Modification Detection](screenshots/registry_detection.png)

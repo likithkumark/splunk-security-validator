@@ -1,7 +1,8 @@
 # File Creation Detection
+
 ## Objective
 
-Detect file creation activity on Windows endpoints using Sysmon Event ID 11.
+Detect suspicious file creation activity on Windows endpoints using Sysmon Event ID 11.
 
 ## Data Source
 
@@ -9,7 +10,17 @@ Sysmon Event ID 11 - File Create
 
 ## Description
 
-This detection monitors files created by processes and helps identify suspicious file drops, malware staging, and unauthorized script creation.
+File creation monitoring helps SOC analysts identify:
+
+- Malware dropping files
+- Script creation activity
+- Unauthorized file changes
+- Suspicious executables
+- Persistence-related file creation
+
+This detection focuses on newly created files and the process responsible for creating them.
+
+---
 
 ## SPL Query
 
@@ -17,94 +28,180 @@ This detection monitors files created by processes and helps identify suspicious
 index=* source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=11
 | table _time User Image TargetFilename
 | sort -_time
+```
 
-## Suspicious File Creation Indicators
+## Detection Logic
+
+The query identifies:
+
+- Time of file creation
+- User account involved
+- Process creating the file
+- Created file path
+
+Analysts should investigate whether the created file is expected or suspicious.
+
+---
+
+# Suspicious File Creation Indicators
 
 Investigate file creation events involving:
 
-- Executables created in user directories
-- Scripts created in temporary folders
-- Files created by unusual processes
-- Files created by Office applications
+- Executable files (`.exe`)
+- PowerShell scripts (`.ps1`)
+- Batch files (`.bat`)
+- VB scripts (`.vbs`)
+- Files created in temporary folders
+- Files created in user directories
 - Files created in Startup folders
-- Files created in Windows system directories
-- Unknown `.ps1`, `.exe`, `.dll`, `.bat`, or `.vbs` files
+- Unknown files created by unusual processes
 
-## Example Investigation
+---
 
-Observed:
+# Investigation Workflow
 
-Process:
+## Step 1 — Identify Creating Process
 
+Review:
+
+- Image
+- User
+- Process path
+- Parent process
+
+Example:
+
+```
+Image:
 C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+```
+
+---
+
+## Step 2 — Analyze Created File
+
+Check:
+
+- File name
+- File extension
+- File location
+- File hash
+- Digital signature
+- Reputation
+
+---
+
+## Step 3 — Correlate Events
+
+Review related:
+
+- Process Creation events (Sysmon Event ID 1)
+- Network Connection events (Sysmon Event ID 3)
+- Registry Modification events (Sysmon Event ID 13)
+
+---
+
+# SOC Lab Example
+
+## Observed Event
 
 Created File:
 
+```
 C:\Users\Public\soc_test_file.ps1
+```
 
-Assessment:
+Process:
 
-PowerShell created a script file in a shared user directory.
+```
+C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+```
 
-Further validation required:
+User:
 
-- Review PowerShell command line
-- Check file hash
-- Verify user activity
-- Review related process and network events
+```
+DESKTOP-5AIC8CL\feved
+```
 
+Event:
 
-## MITRE ATT&CK Mapping
+```
+Sysmon Event ID 11 - File Create
+```
 
-### Technique
+---
+
+## Analysis
+
+PowerShell created a script file in a public user directory.
+
+This activity was generated as part of a controlled SOC lab test.
+
+In a production environment, analysts should verify:
+
+- User intent
+- Script contents
+- File hash
+- Parent process
+- Network activity
+
+---
+
+# MITRE ATT&CK Mapping
+
+## Technique
 
 **T1105 - Ingress Tool Transfer**
 
-### Description
+## Description
 
-Attackers may create or transfer files onto a compromised system to execute tools, malware, or scripts.
+Attackers may transfer files to compromised systems to execute tools, malware, or scripts.
 
-### Detection Source
+## Detection Source
 
 - Sysmon Event ID 11
 - Splunk File Creation Query
 
-### Investigation Focus
+## Investigation Focus
 
 Analyst should review:
 
-- File creator process
-- User account
-- File location
-- File type
+- Created file path
+- Creating process
 - File reputation
-- Related network connections
+- Network activity
+- Related execution events
 
-## Analyst Conclusion
+---
 
-### Findings
+# Analyst Conclusion
+
+## Findings
 
 File creation activity was successfully detected using Sysmon Event ID 11 and analyzed in Splunk.
 
-### Assessment
+## Assessment
 
-The analyst must determine whether the created file is:
+The detection provides visibility into files created by processes on Windows endpoints.
 
-- Legitimate user activity
-- Software installation activity
-- Administrative script deployment
-- Suspicious file creation by an attacker
+File creation should be investigated based on:
 
-### Recommended Actions
+- File location
+- File type
+- Creating process
+- User activity
+- Related events
 
-If suspicious activity is identified:
+## Recommended Actions
 
-- Investigate the creating process
-- Review PowerShell or command-line activity
-- Check file hash reputation
-- Analyze related network connections
-- Create an alert rule if required
+For suspicious file creation:
 
-### Final Verdict
+- Collect file hash
+- Analyze file reputation
+- Review process execution
+- Check network connections
+- Create an alert if malicious behavior is confirmed
 
-File creation events should be evaluated based on process behavior, file location, and user context.
+## Final Verdict
+
+File creation monitoring is an important SOC capability for detecting malware activity, unauthorized changes, and attacker behavior.

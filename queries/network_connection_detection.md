@@ -2,7 +2,7 @@
 
 ## Objective
 
-Detect network connections created by processes using Sysmon Event ID 3.
+Detect network connections created by processes on Windows endpoints using Sysmon Event ID 3.
 
 ## Data Source
 
@@ -10,7 +10,17 @@ Sysmon Event ID 3 - Network Connection
 
 ## Description
 
-This detection monitors outbound network connections from Windows endpoints and helps identify suspicious communication patterns.
+This detection monitors outbound network connections from Windows systems.
+
+Network connection monitoring helps SOC analysts identify:
+
+- Suspicious external communication
+- Malware command and control activity
+- Unauthorized network access
+- Unusual process communication
+- Potential data exfiltration attempts
+
+---
 
 ## SPL Query
 
@@ -18,60 +28,165 @@ This detection monitors outbound network connections from Windows endpoints and 
 index=* source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=3
 | table _time User Image DestinationIp DestinationPort DestinationHostname
 | sort -_time
+```
 
-## Suspicious Network Indicators
+---
 
-Investigate connections involving:
+## Detection Logic
+
+The query provides visibility into:
+
+- Time of connection
+- User account
+- Process creating the connection
+- Destination IP address
+- Destination port
+- Destination hostname
+
+Analysts should investigate connections based on process behavior and destination reputation.
+
+---
+
+# Suspicious Network Indicators
+
+Investigate network connections involving:
 
 - Unknown external IP addresses
-- Unusual destination ports
-- Connections from unusual processes
+- Suspicious destination ports
+- Processes running from user directories
 - Command-line tools making outbound connections
-- Office applications creating network connections
-- Scripts or interpreters communicating externally
+- Script interpreters communicating externally
+- Unexpected applications accessing the internet
+- Unknown executables creating network traffic
 
-## Example Investigation
+---
 
-Observed:
+# Investigation Workflow
 
+## Step 1 — Identify the Process
+
+Review:
+
+- Process name
+- Process location
+- User account
+- Parent process
+- Command-line arguments
+
+Example:
+
+```
 Process:
+
 C:\Windows\System32\nslookup.exe
+```
+
+---
+
+## Step 2 — Analyze Destination
+
+Review:
+
+- Destination IP
+- Destination port
+- Domain reputation
+- Geo-location
+- Threat intelligence results
+
+Example:
+
+```
+Destination:
+
+192.168.159.2
+
+Port:
+
+53
+```
+
+Assessment:
+
+DNS resolution activity.
+
+---
+
+## Step 3 — Correlate Related Events
+
+Review:
+
+- Process Creation events (Sysmon Event ID 1)
+- File Creation events (Sysmon Event ID 11)
+- Registry Modification events (Sysmon Event ID 13)
+
+---
+
+# SOC Lab Example
+
+## Example 1 — DNS Query
+
+Observed Process:
+
+```
+C:\Windows\System32\nslookup.exe
+```
 
 Destination:
+
+```
 192.168.159.2:53
+```
 
 Assessment:
 
-Normal DNS resolution activity.
+Normal DNS resolution activity generated during testing.
 
-Observed:
+Severity:
 
-Process:
+Low
+
+---
+
+## Example 2 — Application Communication
+
+Observed Process:
+
+```
 OneDrive.exe
+```
 
 Destination Port:
+
+```
 443
+```
 
 Assessment:
 
-Expected HTTPS communication.
+Expected HTTPS communication from a trusted Microsoft application.
 
-## MITRE ATT&CK Mapping
+Severity:
 
-### Technique
+Informational
+
+---
+
+# MITRE ATT&CK Mapping
+
+## Technique
 
 **T1049 - System Network Connections Discovery**
 
-### Description
+## Description
 
-Attackers may collect information about network connections to understand communication paths and identify available resources.
+Attackers may gather information about network connections to understand available communication paths and system resources.
 
-### Detection Source
+## Detection Source
 
 - Sysmon Event ID 3
 - Splunk Network Connection Query
 
-### Investigation Focus
+## Investigation Focus
 
 Analyst should review:
 
@@ -80,31 +195,36 @@ Analyst should review:
 - Destination port
 - User activity
 - Process legitimacy
+- Related endpoint events
 
-## Analyst Conclusion
+---
 
-### Findings
+# Analyst Conclusion
 
-Network connections were observed through Sysmon Event ID 3 logs collected in Splunk.
+## Findings
 
-### Assessment
+Network connection activity was successfully detected using Sysmon Event ID 3 and analyzed in Splunk.
 
-The analyst should determine whether the connection is:
+## Assessment
 
-- Expected application behavior
-- User activity
+The analyst should determine whether network communication is:
+
+- Legitimate application behavior
+- Expected user activity
 - Suspicious external communication
+- Potential malicious activity
 
-### Recommended Actions
+## Recommended Actions
 
-If suspicious activity is identified:
+For suspicious connections:
 
-- Investigate the process owner
-- Review related process creation events
+- Investigate the responsible process
 - Check destination reputation
+- Review process creation history
+- Analyze related files
 - Review additional endpoint activity
-- Create an alert rule if required
+- Create detection rules if required
 
-### Final Verdict
+## Final Verdict
 
-Activity requires validation based on process behavior and destination context.
+Network connection events require analysis based on process behavior, destination context, and user activity.

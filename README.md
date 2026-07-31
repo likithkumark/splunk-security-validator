@@ -1,92 +1,199 @@
-\# Splunk Security Validator
+# Splunk Security Validator
 
+A home SOC lab project built to collect, monitor, and investigate Windows security events using Splunk, Sysmon, and SPL queries.
 
+The goal of this project is to understand how a SOC analyst detects suspicious activity, investigates alerts, and documents findings.
 
-A SOC-focused project that validates Windows security events collected in Splunk using Python, Sysmon telemetry, and detection queries.
+---
 
+## Project Overview
 
+This project simulates a basic Security Operations Center environment.
 
-\## Project Status
+Windows endpoint activity is collected using Sysmon and forwarded to Splunk for monitoring and investigation.
 
+The project focuses on:
 
+- Security event monitoring
+- Threat detection
+- Log analysis
+- Alert investigation
+- SOC documentation
 
-🚧 Under Development
+---
 
+## Lab Setup
 
+```
+Windows VM
+    |
+    |
+  Sysmon
+    |
+    |
+Splunk Universal Forwarder
+    |
+    |
+Splunk Enterprise
+    |
+    |
+Detection Queries & Investigation
+```
 
-\## Overview
+---
 
+## Tools Used
 
+- Splunk Enterprise
+- Splunk Universal Forwarder
+- Sysmon
+- Windows Event Logs
+- SPL Queries
+- PowerShell
+- GitHub
 
-This project is designed as a home SOC lab to collect, analyze, and validate Windows security events using:
+---
 
+## Detection Use Cases
 
+### Process Creation Detection
 
-\- Splunk Enterprise
+**Sysmon Event ID 1**
 
-\- Splunk Universal Forwarder
+Monitors:
 
-\- Sysmon
+- New process execution
+- Parent-child process relationships
+- Command-line activity
+- Suspicious execution behavior
 
-\- Windows Event Logs
+---
 
-\- SPL Detection Queries
+### PowerShell Detection
 
-\- Python Automation
+**Sysmon Event ID 1**
 
+Monitors:
 
+- PowerShell execution
+- Suspicious commands
+- Script activity
+- Possible abuse of PowerShell
 
-\## Lab Architecture
+---
 
+### Network Connection Detection
 
+**Sysmon Event ID 3**
 
-Windows VM  
+Monitors:
 
-→ Sysmon  
+- Outbound connections
+- Destination IP addresses
+- Suspicious communication patterns
 
-→ Splunk Universal Forwarder  
+---
 
-→ Splunk Enterprise  
+### File Creation Detection
 
-→ Detection \& Investigation
+**Sysmon Event ID 11**
 
+Monitors:
 
+- New file creation
+- Suspicious scripts
+- Malware file drops
 
-\## Implemented
+---
 
+### Registry Modification Detection
 
+**Sysmon Event ID 13**
 
-✅ Splunk Enterprise setup  
+Monitors:
 
-✅ Splunk Universal Forwarder configuration  
+- Registry changes
+- Run Key persistence
+- Suspicious startup entries
 
-✅ Sysmon installation  
+---
 
-✅ Windows Event Log collection  
+## Investigation Process
 
-✅ Sysmon Event ID 1 Process Monitoring  
+The investigation workflow followed in this project:
 
-✅ SPL queries for security investigation  
+1. Collect security events
+2. Review alerts in Splunk
+3. Analyze process and user activity
+4. Check related events
+5. Determine if activity is normal or suspicious
+6. Document investigation results
 
+---
 
+## Project Structure
 
-\## Detection Areas
+```
+splunk-security-validator
 
+├── docs
+│   ├── alert_rules.md
+│   ├── investigation_playbook.md
+│   └── soc_dashboard.md
+│
+├── queries
+│   ├── powershell_detection.md
+│   ├── process_creation_detection.md
+│   ├── network_connection_detection.md
+│   ├── file_creation_detection.md
+│   └── registry_modification_detection.md
+│
+├── reports
+│   └── powershell_investigation.md
+│
+├── screenshots
+│
+├── scripts
+│
+└── README.md
+```
 
+---
 
-\- Process Creation Monitoring
+## Skills Practiced
 
-\- PowerShell Activity Detection
+Through this project, I practiced:
 
-\- Network Connection Analysis
+- Splunk SIEM monitoring
+- Writing SPL detection queries
+- Windows event investigation
+- Sysmon analysis
+- SOC alert triage
+- Security documentation
 
-\- File Creation Monitoring
+---
 
-\- Registry Modification Detection
+## Future Improvements
 
+Planned additions:
 
+- More detection rules
+- Automated investigation scripts
+- Additional dashboards
+- MITRE ATT&CK mapping
+- Threat intelligence integration
 
-\## Project Structure
+---
 
+## Author
 
+Likith Kumar
 
+Information Security Graduate
+
+Interested in:
+
+- SOC Analyst
+- SIEM Monitoring
+- Threat Detection
+- Incident Response

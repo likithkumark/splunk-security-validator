@@ -1,237 +1,56 @@
 # Splunk Security Validator
 
-A home SOC lab project built to collect, monitor, and investigate Windows security events using Splunk, Sysmon, and SPL queries.
+**Windows endpoint monitoring · Sysmon · Splunk Enterprise**
 
-The goal of this project is to understand how a SOC analyst detects suspicious activity, investigates alerts, and documents findings.
+A PowerShell process starts on a Windows host. Which evidence would justify escalating it? This lab follows a process creation event from the endpoint to a triage decision.
 
----
+[Detection query](queries/powershell_detection.md) · [Triage playbook](docs/investigation_playbook.md) · [Investigation report](reports/powershell_investigation.md) · [Evidence gallery](#evidence-gallery)
 
-## Project Overview
+## Walkthrough · PowerShell triage
 
-This project simulates a basic Security Operations Center environment.
+[![Splunk search results showing PowerShell process creation events and their parent processes](screenshots/powershell_detection.png)](screenshots/powershell_detection.png)
 
-Windows endpoint activity is collected using Sysmon and forwarded to Splunk for monitoring and investigation.
+*Open the image at full size. Read across one row from the timestamp and user to the command line and parent image.*
 
-The project focuses on:
+### 1. Understand the match
 
-- Security event monitoring
-- Threat detection
-- Log analysis
-- Alert investigation
-- SOC documentation
+The [SPL search](queries/powershell_detection.md) selects Sysmon Event ID 1 records whose image ends in `powershell.exe`. The result table shows when the process started, the account, the executable path, its arguments and the parent executable. This search does not cover PowerShell Core’s `pwsh.exe`.
 
----
+### 2. Make a decision
 
-## Lab Setup
+The screenshot shows repeated process launches. Would you close the alert, escalate it immediately or collect more evidence?
 
-```
-Windows VM
-    |
-    |
-  Sysmon
-    |
-    |
-Splunk Universal Forwarder
-    |
-    |
-Splunk Enterprise
-    |
-    |
-Detection Queries & Investigation
-```
+<details>
+<summary><strong>Reveal the analyst assessment</strong></summary>
 
----
+**Collect more evidence.** Repetition could reflect scheduled automation. The screenshot alone cannot establish who authorized the activity or what the script did.
 
-## Tools Used
+1. Check whether the account, executable path and parent match a known job on this host.
+2. Compare the command line with the expected task definition. Review the original event if the table truncates it.
+3. Use the host and process GUID from the raw record to check related network connections and file writes. Verify that those event types were collected before interpreting a missing result.
 
-- Splunk Enterprise
-- Splunk Universal Forwarder
-- Sysmon
-- Windows Event Logs
-- SPL Queries
-- PowerShell
-- GitHub
+**Disposition** — Open. Document an approved job before closing as expected activity. Escalate unexplained execution with corroborating evidence, such as an unexpected file write or connection. The [report](reports/powershell_investigation.md) records no confirmed compromise.
 
----
+</details>
 
-## Detection Use Cases
+### 3. Reproduce the view
 
-### Process Creation Detection
+Use a Windows lab host with Sysmon process creation logging and a Splunk Universal Forwarder sending the Operational channel to Splunk Enterprise. Select a time window with known Windows PowerShell activity and run the linked SPL search in Search & Reporting. Check that the source matches your ingestion settings. If the table is empty, verify the time range, source and field extraction before drawing conclusions.
 
-**Sysmon Event ID 1**
+## Evidence gallery
 
-Monitors:
+Each link opens a full-resolution capture from the lab. These are separate searches. Correlation requires matching event identifiers and timestamps.
 
-- New process execution
-- Parent-child process relationships
-- Command-line activity
-- Suspicious execution behavior
+| Sysmon event | Capture | Question to answer |
+| --- | --- | --- |
+| 1 | [Process creation](screenshots/process_creation_detection.png) | Which parent launched the process? |
+| 1 | [PowerShell](screenshots/powershell_detection.png) | Do the arguments match an approved task? |
+| 3 | [Network connection](screenshots/network_connection_detection.png) | Is the destination expected for this process? |
+| 11 | [File creation](screenshots/file_creation_detection.png) | What did the process write and where? |
+| 13 | [Registry value set](screenshots/registry_detection.png) | Which value changed and what process changed it? |
+
+[Splunk dashboard directory](screenshots/splunk_dashboard.png) · [Query library](queries/) · [Scripts](scripts/)
 
 ---
 
-### PowerShell Detection
-
-**Sysmon Event ID 1**
-
-Monitors:
-
-- PowerShell execution
-- Suspicious commands
-- Script activity
-- Possible abuse of PowerShell
-
----
-
-### Network Connection Detection
-
-**Sysmon Event ID 3**
-
-Monitors:
-
-- Outbound connections
-- Destination IP addresses
-- Suspicious communication patterns
-
----
-
-### File Creation Detection
-
-**Sysmon Event ID 11**
-
-Monitors:
-
-- New file creation
-- Suspicious scripts
-- Malware file drops
-
----
-
-### Registry Modification Detection
-
-**Sysmon Event ID 13**
-
-Monitors:
-
-- Registry changes
-- Run Key persistence
-- Suspicious startup entries
-
----
-
-## Investigation Process
-
-The investigation workflow followed in this project:
-
-1. Collect security events
-2. Review alerts in Splunk
-3. Analyze process and user activity
-4. Check related events
-5. Determine if activity is normal or suspicious
-6. Document investigation results
-
----
-
-## Project Structure
-
-```
-splunk-security-validator
-
-├── docs
-│   ├── alert_rules.md
-│   ├── investigation_playbook.md
-│   └── soc_dashboard.md
-│
-├── queries
-│   ├── powershell_detection.md
-│   ├── process_creation_detection.md
-│   ├── network_connection_detection.md
-│   ├── file_creation_detection.md
-│   └── registry_modification_detection.md
-│
-├── reports
-│   └── powershell_investigation.md
-│
-├── screenshots
-│
-├── scripts
-│
-└── README.md
-```
-
----
-
-## Skills Practiced
-
-Through this project, I practiced:
-
-- Splunk SIEM monitoring
-- Writing SPL detection queries
-- Windows event investigation
-- Sysmon analysis
-- SOC alert triage
-- Security documentation
-
----
-
-## Future Improvements
-
-Planned additions:
-
-- More detection rules
-- Automated investigation scripts
-- Additional dashboards
-- MITRE ATT&CK mapping
-- Threat intelligence integration
-
----
-
-## Author
-
-Likith Kumar
-
-Information Security Graduate
-
-Interested in:
-
-- SOC Analyst
-- SIEM Monitoring
-- Threat Detection
-- Incident Response
-
----
-
-# Screenshots
-
-## Splunk Dashboard
-
-![Splunk Dashboard](screenshots/splunk_dashboard.png)
-
----
-
-## PowerShell Detection
-
-![PowerShell Detection](screenshots/powershell_detection.png)
-
----
-
-## Process Creation Detection
-
-![Process Creation Detection](screenshots/process_creation_detection.png)
-
----
-
-## Network Connection Detection
-
-![Network Connection Detection](screenshots/network_connection_detection.png)
-
----
-
-## File Creation Detection
-
-![File Creation Detection](screenshots/file_creation_detection.png)
-
----
-
-## Registry Modification Detection
-
-![Registry Modification Detection](screenshots/registry_detection.png)
+[Katakam Likith Kumar](https://github.com/pchackmetry) · Information Security

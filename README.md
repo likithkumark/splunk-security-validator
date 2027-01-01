@@ -53,4 +53,4 @@ Each link opens a full-resolution capture from the lab. These are separate searc
 
 ---
 
-[Katakam Likith Kumar](https://github.com/pchackmetry) · Information Security
+[Katakam Likith Kumar](https://github.com/likithkumark) · Information Security
